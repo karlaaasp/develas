@@ -143,3 +143,75 @@ class Vaga(models.Model):
         """Devolve True se a vaga ainda aceita candidaturas.""" 
 
         return self.prazo >= date.today() 
+
+ 
+
+ 
+
+class Mentora(models.Model): 
+
+    """Uma mentora do Coletivo, que ajuda quem está começando na área.""" 
+
+ 
+
+    nome = models.CharField(max_length=100) 
+
+    area = models.ForeignKey(Area, verbose_name="área", on_delete=models.PROTECT) 
+
+    cargo = models.CharField(max_length=100) 
+
+    empresa = models.CharField(max_length=100, blank=True) 
+
+    anos_de_experiencia = models.PositiveIntegerField("anos de experiência") 
+
+    bio = models.TextField() 
+
+    linkedin = models.URLField("LinkedIn", blank=True) 
+
+    disponivel = models.BooleanField("disponível para mentorar", default=True) 
+
+    publicada = models.BooleanField("publicada no site", default=False) 
+
+ 
+
+    class Meta: 
+
+        ordering = ["nome"] 
+
+ 
+
+    def __str__(self): 
+
+        return self.nome 
+
+ 
+
+    def iniciais(self): 
+
+        """Devolve as iniciais do nome, como "BN" para Beatriz Nogueira.""" 
+
+        partes = self.nome.split() 
+
+        if len(partes) == 1: 
+
+            return partes[0][0].upper() 
+
+        return (partes[0][0] + partes[-1][0]).upper() 
+
+ 
+
+    def selo(self): 
+
+        """Devolve um selo de acordo com os anos de experiência.""" 
+
+        if self.anos_de_experiencia >= 10: 
+
+            return "Veterana" 
+
+        elif self.anos_de_experiencia >= 5: 
+
+            return "Experiente" 
+
+        else: 
+
+            return "Em ascensão" 

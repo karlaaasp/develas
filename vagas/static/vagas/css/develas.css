@@ -57,3 +57,29 @@
   transform: translateY(-4px);
   box-shadow: 0 .75rem 1.5rem rgba(0, 0, 0, .1) !important;
 }
+
+/* Aula 13: a bolinha com as iniciais da mentora */ 
+
+.avatar-mentora { 
+
+  width: 3.2rem; 
+
+  height: 3.2rem; 
+
+  border-radius: 50%; 
+
+  background-color: var(--cor-destaque); 
+
+  color: #fff; 
+
+  font-weight: 700; 
+
+  display: flex; 
+
+  align-items: center; 
+
+  justify-content: center; 
+
+  flex-shrink: 0; 
+
+} 
