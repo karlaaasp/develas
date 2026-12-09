@@ -64,6 +64,15 @@
 
         <li class="nav-item"> 
 
+          <a class="nav-link 
+             {% if pagina == 'revista' or pagina == 'detalhe_materia' %}active{% endif %}" 
+
+             href="{% url 'revista' %}">Revista</a> 
+
+        </li> 
+
+        <li class="nav-item"> 
+
           <a class="nav-link {% if pagina == 'contato' %}active{% endif %}" 
 
              href="{% url 'contato' %}">Fale Conosco</a> 

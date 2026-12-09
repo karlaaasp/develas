@@ -1,7 +1,8 @@
-from django.test import SimpleTestCase
+from django.test import SimpleTestCase, TestCase
 from django.urls import reverse
 
 from vagas.dados import VAGAS
+from vagas.models import Assinante, Materia
 
 
 class VagasViewsTests(SimpleTestCase):
@@ -37,3 +38,40 @@ class VagasViewsTests(SimpleTestCase):
         response = self.client.get(reverse("detalhe", args=[999]))
 
         self.assertEqual(response.status_code, 404)
+
+
+
+class RevistaTests(TestCase):
+    def setUp(self):
+        self.publicada = Materia.objects.create(
+            titulo="Editorial de estreia",
+            categoria="Editorial",
+            resumo="Por que criamos o Coletivo.",
+            texto="Texto do editorial.",
+            publicada=True,
+        )
+        self.rascunho = Materia.objects.create(
+            titulo="Depoimento em revisão",
+            categoria="Comunidade",
+            resumo="Ainda não vai para o site.",
+            texto="Texto do depoimento.",
+            publicada=False,
+        )
+
+    def test_revista_mostra_so_publicadas(self):
+        response = self.client.get(reverse("revista"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Editorial de estreia")
+        self.assertNotContains(response, "Depoimento em revisão")
+
+    def test_detalhe_de_materia_despublicada_da_404(self):
+        response = self.client.get(reverse("detalhe_materia", args=[self.rascunho.id]))
+
+        self.assertEqual(response.status_code, 404)
+
+    def test_assinatura_da_newsletter(self):
+        self.client.post(reverse("revista"), {"email": "leitora@exemplo.com"})
+        self.client.post(reverse("revista"), {"email": "leitora@exemplo.com"})
+
+        self.assertEqual(Assinante.objects.count(), 1)

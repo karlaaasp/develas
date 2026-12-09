@@ -38,6 +38,7 @@ O **DevElas** é um projeto em desenvolvimento para divulgar oportunidades de te
 - `/` — página inicial
 - `/vagas/` — mural de vagas
 - `/vagas/<id>/` — detalhes da vaga
+- `/revista/` — Revista DevElas, com as matérias publicadas e assinatura da newsletter
 - `/sobre/` — informações sobre o projeto
 - `/contato/` — página de contato
 - `/admin/` — administração do Django

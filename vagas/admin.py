@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from vagas.models import Area, Empresa, Mentora, Vaga
+from vagas.models import Area, Assinante, Empresa, Materia, Mentora, Vaga
 
 # Textos do painel da coordenação
 admin.site.site_header = "Coordenação DevElas"
@@ -63,3 +63,36 @@ class MentoraAdmin(admin.ModelAdmin):
     def tirar_do_site(self, request, queryset):
         total = queryset.update(publicada=False)
         self.message_user(request, f"{total} mentora(s) fora do site.")
+
+@admin.register(Materia)
+class MateriaAdmin(admin.ModelAdmin):
+    list_display = ["titulo", "categoria", "autora", "publicada"]
+    list_editable = ["publicada"]
+    list_filter = ["categoria", "publicada"]
+    search_fields = ["titulo", "resumo", "texto", "autora"]
+    actions = ["publicar", "tirar_do_site"]
+    fieldsets = [
+        ("A matéria", {
+            "fields": ["titulo", "categoria", "resumo", "texto", "autora"],
+        }),
+        ("Publicação", {
+            "fields": ["publicada"],
+        }),
+    ]
+
+    @admin.action(description="Publicar no site", permissions=["change"])
+    def publicar(self, request, queryset):
+        total = queryset.update(publicada=True)
+        self.message_user(request, f"{total} matéria(s) publicada(s) no site.")
+
+    @admin.action(description="Tirar do site", permissions=["change"])
+    def tirar_do_site(self, request, queryset):
+        total = queryset.update(publicada=False)
+        self.message_user(request, f"{total} matéria(s) fora do site.")
+
+
+@admin.register(Assinante)
+class AssinanteAdmin(admin.ModelAdmin):
+    list_display = ["email", "inscrita_em"]
+    search_fields = ["email"]
+    readonly_fields = ["inscrita_em"]

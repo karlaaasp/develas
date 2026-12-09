@@ -22,6 +22,10 @@ urlpatterns = [
 
     path("mentoras/", views.mentoras, name="mentoras"), 
 
+    path("revista/", views.revista, name="revista"),
+
+    path("revista/<int:materia_id>/", views.detalhe_materia, name="detalhe_materia"),
+
     path("contato/", views.contato, name="contato"), 
 
 ] 

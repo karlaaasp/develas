@@ -215,3 +215,43 @@ class Mentora(models.Model):
         else: 
 
             return "Em ascensão" 
+
+class Materia(models.Model):
+    """Uma matéria da Revista DevElas, cadastrada pela coordenação."""
+
+    CATEGORIAS = [
+        ("Editorial", "Editorial"),
+        ("Entrevista", "Entrevista"),
+        ("Vagas", "Vagas"),
+        ("Carreira", "Carreira"),
+        ("Comunidade", "Comunidade"),
+    ]
+
+    titulo = models.CharField("título", max_length=120)
+    categoria = models.CharField(max_length=20, choices=CATEGORIAS)
+    resumo = models.CharField(max_length=240)
+    texto = models.TextField()
+    autora = models.CharField(max_length=100, default="Equipe DevElas")
+    publicada = models.BooleanField("publicada no site", default=False)
+    criada_em = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["id"]
+        verbose_name = "matéria"
+        verbose_name_plural = "matérias"
+
+    def __str__(self):
+        return self.titulo
+
+
+class Assinante(models.Model):
+    """Um e-mail inscrito para receber as próximas edições da revista."""
+
+    email = models.EmailField("e-mail", unique=True)
+    inscrita_em = models.DateTimeField("inscrita em", auto_now_add=True)
+
+    class Meta:
+        ordering = ["-inscrita_em"]
+
+    def __str__(self):
+        return self.email

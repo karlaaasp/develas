@@ -83,3 +83,97 @@
   flex-shrink: 0; 
 
 } 
+
+/* ---------- Revista DevElas ----------
+   Mesma paleta do site, linguagem de revista/newsletter.
+   Títulos em serifada só aqui, para a aba ter cara própria. */
+
+.revista-capa {
+  background-color: var(--cor-principal);
+  overflow: hidden;
+}
+.revista-numero {
+  position: absolute;
+  right: 0;
+  top: 1rem;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(6rem, 18vw, 11rem);
+  line-height: 1;
+  color: transparent;
+  -webkit-text-stroke: 2px var(--cor-destaque);
+  opacity: .55;
+  pointer-events: none;
+}
+.revista-kicker {
+  text-transform: uppercase;
+  letter-spacing: .12em;
+  font-size: .8rem;
+  font-weight: 600;
+}
+.revista-masthead {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(2.6rem, 7vw, 4.2rem);
+  line-height: 1.05;
+  margin-bottom: 1.5rem;
+}
+.revista-manchete {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(1.7rem, 4.5vw, 2.6rem);
+  line-height: 1.15;
+  max-width: 16em;
+  margin-bottom: .5rem;
+}
+.revista-chamada-capa { max-width: 34em; opacity: .9; }
+.revista-chamadas {
+  margin-top: 2rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid rgba(255, 255, 255, .35);
+  display: grid;
+  gap: .6rem;
+  max-width: 42em;
+}
+.revista-categoria {
+  text-transform: uppercase;
+  letter-spacing: .1em;
+  font-size: .78rem;
+  font-weight: 700;
+  color: var(--cor-destaque);
+}
+.revista-chamadas .revista-categoria { margin-right: .6rem; }
+
+.revista-indice { border-top: 1px solid #dee2e6; }
+.revista-item {
+  display: flex;
+  gap: 1.5rem;
+  padding: 1.4rem 0;
+  border-bottom: 1px solid #dee2e6;
+}
+.revista-ordem {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1.6rem;
+  color: var(--cor-principal);
+  line-height: 1.2;
+}
+.revista-titulo-item {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1.55rem;
+  margin-bottom: .35rem;
+}
+.revista-titulo-item a { color: inherit; text-decoration: none; }
+.revista-titulo-item a:hover { color: var(--cor-principal); }
+
+.revista-leitura { max-width: 46rem; }
+.revista-titulo-materia {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(2rem, 5vw, 3rem);
+  line-height: 1.12;
+}
+.revista-texto { font-size: 1.08rem; }
+.revista-texto p { margin-bottom: 1.1rem; }
+.revista-box-vaga {
+  margin-top: 2.5rem;
+  padding: 1.25rem;
+  background: #F4EEFF;
+  border-left: 4px solid var(--cor-destaque);
+  border-radius: .375rem;
+}

@@ -2,13 +2,19 @@ from datetime import date
 
  
 
-from django.shortcuts import get_object_or_404, render 
+from django.contrib import messages
+
+from django.core.exceptions import ValidationError
+
+from django.core.validators import validate_email
+
+from django.shortcuts import get_object_or_404, redirect, render 
 
  
 
 from vagas.dados import MINHAS_SKILLS 
 
-from vagas.models import Area, Empresa, Mentora, Vaga 
+from vagas.models import Area, Assinante, Empresa, Materia, Mentora, Vaga 
 
 from vagas.regras import compatibilidade, skills_que_faltam 
 
@@ -181,3 +187,36 @@ def sobre(request):
 def contato(request): 
 
     return render(request, "vagas/contato.html") 
+
+def revista(request):
+    """A capa da edição: só as matérias publicadas aparecem no site."""
+
+    if request.method == "POST":
+        email = request.POST.get("email", "").strip().lower()
+        try:
+            validate_email(email)
+        except ValidationError:
+            messages.error(request, "Confira o e-mail e tente de novo.")
+        else:
+            _, nova = Assinante.objects.get_or_create(email=email)
+            if nova:
+                messages.success(request, "Inscrição feita. A próxima edição chega no seu e-mail.")
+            else:
+                messages.info(request, "Esse e-mail já está inscrito na revista.")
+        return redirect("revista")
+
+    materias = Materia.objects.filter(publicada=True)
+    destaque = materias.filter(categoria="Editorial").first() or materias.first()
+
+    contexto = {
+        "materias": materias,
+        "total": materias.count(),
+        "destaque": destaque,
+        "chamadas": [m for m in materias if destaque is None or m.id != destaque.id][:3],
+    }
+    return render(request, "vagas/revista.html", contexto)
+
+
+def detalhe_materia(request, materia_id):
+    materia = get_object_or_404(Materia, id=materia_id, publicada=True)
+    return render(request, "vagas/detalhe_materia.html", {"materia": materia})

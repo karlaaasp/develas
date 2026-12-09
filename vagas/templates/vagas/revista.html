@@ -1,0 +1,88 @@
+{% extends "vagas/base.html" %}
+
+{% block titulo %}Revista DevElas | Edição 01{% endblock %}
+
+{% block conteudo %}
+
+  {# Capa da edição: é aqui que a aba ganha cara de revista #}
+  <section class="revista-capa text-white">
+    <div class="container py-5 position-relative">
+      <span class="revista-numero" aria-hidden="true">01</span>
+      <p class="revista-kicker mb-2">Coletivo DevElas · Edição 01</p>
+      <h1 class="revista-masthead">Revista DevElas</h1>
+      {% if destaque %}
+        <p class="revista-manchete">
+          <a class="text-white text-decoration-none"
+             href="{% url 'detalhe_materia' destaque.id %}">{{ destaque.titulo }}</a>
+        </p>
+        <p class="revista-chamada-capa">{{ destaque.resumo }}</p>
+      {% endif %}
+      {% if chamadas %}
+        <ul class="revista-chamadas list-unstyled">
+          {% for materia in chamadas %}
+            <li>
+              <span class="revista-categoria">{{ materia.categoria }}</span>
+              <a class="text-white"
+                 href="{% url 'detalhe_materia' materia.id %}">{{ materia.titulo }}</a>
+            </li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+    </div>
+  </section>
+
+  {# Faixa da newsletter #}
+  <section class="bg-white border-bottom">
+    <div class="container py-4">
+      <div class="row align-items-center g-3">
+        <div class="col-md-6">
+          <h2 class="h5 mb-1">Receba a próxima edição no seu e-mail</h2>
+          <p class="text-muted mb-0">Histórias, carreira e vagas, direto na sua caixa de entrada.</p>
+        </div>
+        <div class="col-md-6">
+          <form method="post" class="d-flex gap-2">
+            {% csrf_token %}
+            <label class="visually-hidden" for="email-newsletter">Seu e-mail</label>
+            <input id="email-newsletter" type="email" name="email" required
+                   class="form-control" placeholder="seu@email.com">
+            <button type="submit" class="btn btn-develas text-nowrap">Assinar</button>
+          </form>
+        </div>
+      </div>
+      {% if messages %}
+        {% for mensagem in messages %}
+          <div class="alert alert-{{ mensagem.tags|default:'info' }} mt-3 mb-0" role="status">
+            {{ mensagem }}
+          </div>
+        {% endfor %}
+      {% endif %}
+    </div>
+  </section>
+
+  {# Índice editorial numerado, sem cara de mural #}
+  <section class="container py-5">
+    <h2 class="h4 mb-1">Nesta edição</h2>
+    <p class="text-muted mb-4">{{ total }} matéria{{ total|pluralize }} publicada{{ total|pluralize }}.</p>
+
+    {% if materias %}
+      <ol class="revista-indice list-unstyled">
+        {% for materia in materias %}
+          <li class="revista-item">
+            <span class="revista-ordem">{{ forloop.counter|stringformat:"02d" }}</span>
+            <div>
+              <p class="revista-categoria mb-1">{{ materia.categoria }}</p>
+              <h3 class="revista-titulo-item">
+                <a href="{% url 'detalhe_materia' materia.id %}">{{ materia.titulo }}</a>
+              </h3>
+              <p class="text-muted mb-1">{{ materia.resumo }}</p>
+              <p class="small text-muted mb-0">Por {{ materia.autora }}</p>
+            </div>
+          </li>
+        {% endfor %}
+      </ol>
+    {% else %}
+      <p class="text-muted">A primeira edição está a caminho. Assine a newsletter para saber quando sair.</p>
+    {% endif %}
+  </section>
+
+{% endblock %}
