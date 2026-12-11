@@ -114,3 +114,11 @@ STATIC_URL = 'static/'
 # https://docs.djangoproject.com/en/4.2/ref/settings/#default-auto-field
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+
+# Login (aula 14) 
+
+LOGIN_URL = "entrar" 
+
+LOGIN_REDIRECT_URL = "minha_area" 
+
+LOGOUT_REDIRECT_URL = "home" 

@@ -1,192 +1,168 @@
-from datetime import date 
+from datetime import date, timedelta
 
- 
 
 from django.contrib import messages
+
+from django.contrib.auth import login
+
+from django.contrib.auth.decorators import login_required, permission_required
+
+from django.contrib.auth.forms import UserCreationForm
 
 from django.core.exceptions import ValidationError
 
 from django.core.validators import validate_email
 
-from django.shortcuts import get_object_or_404, redirect, render 
+from django.shortcuts import get_object_or_404, redirect, render
 
- 
 
-from vagas.dados import MINHAS_SKILLS 
+from vagas.dados import MINHAS_SKILLS
 
-from vagas.models import Area, Assinante, Empresa, Materia, Mentora, Vaga 
+from vagas.models import Area, Assinante, Empresa, Materia, Mentora, Vaga
 
-from vagas.regras import compatibilidade, skills_que_faltam 
+from vagas.regras import compatibilidade, skills_que_faltam
 
- 
 
- 
+def preparar(vaga):
 
-def preparar(vaga): 
+    """Anota na vaga o resultado das regras, para o template mostrar."""
 
-    """Anota na vaga o resultado das regras, para o template mostrar.""" 
+    vaga.aberta = vaga.esta_aberta()
 
-    vaga.aberta = vaga.esta_aberta() 
+    vaga.compatibilidade = compatibilidade(vaga.lista_de_skills(), MINHAS_SKILLS)
 
-    vaga.compatibilidade = compatibilidade(vaga.lista_de_skills(), MINHAS_SKILLS) 
+    vaga.faltam = skills_que_faltam(vaga.lista_de_skills(), MINHAS_SKILLS)
 
-    vaga.faltam = skills_que_faltam(vaga.lista_de_skills(), MINHAS_SKILLS) 
+    return vaga
 
-    return vaga 
 
- 
+def home(request):
 
- 
+    abertas = Vaga.objects.filter(prazo__gte=date.today())
 
-def home(request): 
 
-    abertas = Vaga.objects.filter(prazo__gte=date.today()) 
+    destaques = []
 
- 
+    for vaga in abertas[:3]:
 
-    destaques = [] 
+        destaques.append(preparar(vaga))
 
-    for vaga in abertas[:3]: 
 
-        destaques.append(preparar(vaga)) 
+    contexto = {
 
- 
+        "total": abertas.count(),
 
-    contexto = { 
+        "destaques": destaques,
 
-        "total": abertas.count(), 
+    }
 
-        "destaques": destaques, 
+    return render(request, "vagas/home.html", contexto)
 
-    } 
 
-    return render(request, "vagas/home.html", contexto) 
+def mural(request):
 
- 
+    area = request.GET.get("area", "")
 
- 
+    nivel = request.GET.get("nivel", "")
 
-def mural(request): 
+    modalidade = request.GET.get("modalidade", "")
 
-    area = request.GET.get("area", "") 
 
-    nivel = request.GET.get("nivel", "") 
+    vagas = Vaga.objects.filter(prazo__gte=date.today())
 
-    modalidade = request.GET.get("modalidade", "") 
+    if area:
 
- 
+        vagas = vagas.filter(area__nome=area)
 
-    vagas = Vaga.objects.filter(prazo__gte=date.today()) 
+    if nivel:
 
-    if area: 
+        vagas = vagas.filter(nivel=nivel)
 
-        vagas = vagas.filter(area__nome=area) 
+    if modalidade:
 
-    if nivel: 
+        vagas = vagas.filter(modalidade=modalidade)
 
-        vagas = vagas.filter(nivel=nivel) 
 
-    if modalidade: 
+    lista = []
 
-        vagas = vagas.filter(modalidade=modalidade) 
+    for vaga in vagas:
 
- 
+        lista.append(preparar(vaga))
 
-    lista = [] 
 
-    for vaga in vagas: 
+    contexto = {
 
-        lista.append(preparar(vaga)) 
+        "vagas": lista,
 
- 
+        "total": len(lista),
 
-    contexto = { 
+        "filtrando": area or nivel or modalidade,
 
-        "vagas": lista, 
+        "area": area,
 
-        "total": len(lista), 
+        "nivel": nivel,
 
-        "filtrando": area or nivel or modalidade, 
+        "modalidade": modalidade,
 
-        "area": area, 
+        "areas": Area.objects.all(),
 
-        "nivel": nivel, 
+        "niveis": Vaga.NIVEIS,
 
-        "modalidade": modalidade, 
+        "modalidades": Vaga.MODALIDADES,
 
-        "areas": Area.objects.all(), 
+    }
 
-        "niveis": Vaga.NIVEIS, 
+    return render(request, "vagas/mural.html", contexto)
 
-        "modalidades": Vaga.MODALIDADES, 
 
-    } 
+def detalhe(request, vaga_id):
 
-    return render(request, "vagas/mural.html", contexto) 
+    vaga = get_object_or_404(Vaga, id=vaga_id)
 
- 
+    return render(request, "vagas/detalhe.html", {"vaga": preparar(vaga)})
 
- 
 
-def detalhe(request, vaga_id): 
+def mentoras(request):
 
-    vaga = get_object_or_404(Vaga, id=vaga_id) 
+    lista = Mentora.objects.filter(publicada=True)
 
-    return render(request, "vagas/detalhe.html", {"vaga": preparar(vaga)}) 
 
- 
+    so_disponiveis = request.GET.get("disponiveis") == "1"
 
- 
+    if so_disponiveis:
 
-def mentoras(request): 
+        lista = lista.filter(disponivel=True)
 
-    lista = Mentora.objects.filter(publicada=True) 
 
- 
+    contexto = {
 
-    so_disponiveis = request.GET.get("disponiveis") == "1" 
+        "mentoras": lista,
 
-    if so_disponiveis: 
+        "total": lista.count(),
 
-        lista = lista.filter(disponivel=True) 
+        "so_disponiveis": so_disponiveis,
 
- 
+    }
 
-    contexto = { 
+    return render(request, "vagas/mentoras.html", contexto)
 
-        "mentoras": lista, 
 
-        "total": lista.count(), 
+def sobre(request):
 
-        "so_disponiveis": so_disponiveis, 
+    contexto = {
 
-    } 
+        "total": Vaga.objects.count(),
 
-    return render(request, "vagas/mentoras.html", contexto) 
+        "empresas": Empresa.objects.count(),
 
- 
+    }
 
- 
+    return render(request, "vagas/sobre.html", contexto)
 
-def sobre(request): 
 
-    contexto = { 
+def contato(request):
 
-        "total": Vaga.objects.count(), 
-
-        "empresas": Empresa.objects.count(), 
-
-    } 
-
-    return render(request, "vagas/sobre.html", contexto) 
-
- 
-
- 
-
-def contato(request): 
-
-    return render(request, "vagas/contato.html") 
+    return render(request, "vagas/contato.html")
 
 def revista(request):
     """A capa da edição: só as matérias publicadas aparecem no site."""
@@ -220,3 +196,54 @@ def revista(request):
 def detalhe_materia(request, materia_id):
     materia = get_object_or_404(Materia, id=materia_id, publicada=True)
     return render(request, "vagas/detalhe_materia.html", {"materia": materia})
+
+
+def cadastro(request):
+    if request.method == "POST":
+        formulario = UserCreationForm(request.POST)
+        if formulario.is_valid():
+            usuaria = formulario.save()
+            login(request, usuaria)
+            return redirect("minha_area")
+    else:
+        formulario = UserCreationForm()
+    return render(request, "registration/cadastro.html", {"form": formulario})
+
+
+def nivel_de_acesso(usuaria):
+    """Devolve o nível de acesso da usuária, para mostrar na Minha área."""
+    if usuaria.is_superuser:
+        return "Coordenação"
+    elif usuaria.is_staff:
+        return "Equipe"
+    else:
+        return "Candidata"
+
+
+@login_required
+def minha_area(request):
+    abertas = Vaga.objects.filter(prazo__gte=date.today())
+
+    destaques = []
+    for vaga in abertas[:3]:
+        destaques.append(preparar(vaga))
+
+    contexto = {
+        "nivel": nivel_de_acesso(request.user),
+        "destaques": destaques,
+    }
+    return render(request, "vagas/minha_area.html", contexto)
+
+
+@login_required
+@permission_required("vagas.change_vaga", raise_exception=True)
+def equipe(request):
+    hoje = date.today()
+    daqui_a_90_dias = hoje + timedelta(days=90)
+
+    contexto = {
+        "abertas": Vaga.objects.filter(prazo__gte=hoje).count(),
+        "fechando": Vaga.objects.filter(prazo__gte=hoje, prazo__lte=daqui_a_90_dias),
+        "sem_publicar": Mentora.objects.filter(publicada=False),
+    }
+    return render(request, "vagas/equipe.html", contexto)
