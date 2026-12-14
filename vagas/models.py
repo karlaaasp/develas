@@ -1,22 +1,14 @@
 from datetime import date 
 
- 
-
 from django.db import models 
 
- 
-
- 
+from vagas.regras import validar_tamanho_da_foto 
 
 class Area(models.Model): 
 
     """Uma área de atuação, como Back-end, Dados ou UX.""" 
 
- 
-
     nome = models.CharField(max_length=60) 
-
- 
 
     class Meta: 
 
@@ -32,41 +24,26 @@ class Area(models.Model):
 
         return self.nome 
 
- 
-
- 
 
 class Empresa(models.Model): 
 
     """Uma empresa parceira, que anuncia vagas na DevElas.""" 
 
- 
-
     nome = models.CharField(max_length=100) 
 
     site = models.URLField(blank=True) 
-
- 
 
     class Meta: 
 
         ordering = ["nome"] 
 
- 
-
     def __str__(self): 
 
         return self.nome 
 
- 
-
- 
-
 class Vaga(models.Model): 
 
     """Uma vaga do mural: cada objeto desta classe vira uma linha no banco.""" 
-
- 
 
     NIVEIS = [ 
 
@@ -172,6 +149,16 @@ class Mentora(models.Model):
 
     publicada = models.BooleanField("publicada no site", default=False) 
 
+    foto = models.ImageField( 
+
+        upload_to="mentoras/", 
+
+        blank=True, 
+
+        validators=[validar_tamanho_da_foto], 
+
+    ) 
+
  
 
     class Meta: 
@@ -216,6 +203,7 @@ class Mentora(models.Model):
 
             return "Em ascensão" 
 
+        
 class Materia(models.Model):
     """Uma matéria da Revista DevElas, cadastrada pela coordenação."""
 

@@ -1,98 +1,179 @@
-from django.contrib import admin
+from django.contrib import admin 
 
-from vagas.models import Area, Assinante, Empresa, Materia, Mentora, Vaga
+from django.utils.html import format_html 
 
-# Textos do painel da coordenação
-admin.site.site_header = "Coordenação DevElas"
-admin.site.site_title = "Coordenação DevElas"
-admin.site.index_title = "Painel da coordenação"
+ 
 
+from vagas.models import Area, Empresa, Mentora, Vaga 
 
-@admin.register(Area)
-class AreaAdmin(admin.ModelAdmin):
-    search_fields = ["nome"]
+ 
 
+# Textos do painel da coordenação 
 
-@admin.register(Empresa)
-class EmpresaAdmin(admin.ModelAdmin):
-    list_display = ["nome", "site"]
-    search_fields = ["nome"]
+admin.site.site_header = "Coordenação DevElas" 
 
+admin.site.site_title = "Coordenação DevElas" 
 
-@admin.register(Vaga)
-class VagaAdmin(admin.ModelAdmin):
-    list_display = ["titulo", "empresa", "modalidade", "nivel", "prazo", "aberta"]
-    list_filter = ["modalidade", "nivel", "area"]
-    search_fields = ["titulo", "empresa__nome", "skills"]
-    date_hierarchy = "prazo"
+admin.site.index_title = "Painel da coordenação" 
 
-    @admin.display(boolean=True, description="aberta")
-    def aberta(self, vaga):
-        return vaga.esta_aberta()
+ 
 
+ 
 
-@admin.register(Mentora)
-class MentoraAdmin(admin.ModelAdmin):
-    list_display = ["nome", "area", "cargo", "selo", "disponivel", "publicada"]
-    list_editable = ["disponivel"]
-    list_filter = ["publicada", "disponivel", "area"]
-    search_fields = ["nome", "cargo", "empresa"]
-    actions = ["publicar", "tirar_do_site"]
-    fieldsets = [
-        ("Quem é", {
-            "fields": ["nome", "area", "cargo", "empresa", "anos_de_experiencia"],
-        }),
-        ("O que aparece no site", {
-            "fields": ["bio", "linkedin", "disponivel"],
-        }),
-        ("Publicação", {
-            "fields": ["publicada"],
-        }),
-    ]
+@admin.register(Area) 
 
-    @admin.display(description="selo")
-    def selo(self, mentora):
-        return mentora.selo()
+class AreaAdmin(admin.ModelAdmin): 
 
-    @admin.action(description="Publicar no site", permissions=["change"])
-    def publicar(self, request, queryset):
-        total = queryset.update(publicada=True)
-        self.message_user(request, f"{total} mentora(s) publicada(s) no site.")
+    search_fields = ["nome"] 
 
-    @admin.action(description="Tirar do site", permissions=["change"])
-    def tirar_do_site(self, request, queryset):
-        total = queryset.update(publicada=False)
-        self.message_user(request, f"{total} mentora(s) fora do site.")
+ 
 
-@admin.register(Materia)
-class MateriaAdmin(admin.ModelAdmin):
-    list_display = ["titulo", "categoria", "autora", "publicada"]
-    list_editable = ["publicada"]
-    list_filter = ["categoria", "publicada"]
-    search_fields = ["titulo", "resumo", "texto", "autora"]
-    actions = ["publicar", "tirar_do_site"]
-    fieldsets = [
-        ("A matéria", {
-            "fields": ["titulo", "categoria", "resumo", "texto", "autora"],
-        }),
-        ("Publicação", {
-            "fields": ["publicada"],
-        }),
-    ]
+ 
 
-    @admin.action(description="Publicar no site", permissions=["change"])
-    def publicar(self, request, queryset):
-        total = queryset.update(publicada=True)
-        self.message_user(request, f"{total} matéria(s) publicada(s) no site.")
+@admin.register(Empresa) 
 
-    @admin.action(description="Tirar do site", permissions=["change"])
-    def tirar_do_site(self, request, queryset):
-        total = queryset.update(publicada=False)
-        self.message_user(request, f"{total} matéria(s) fora do site.")
+class EmpresaAdmin(admin.ModelAdmin): 
 
+    list_display = ["nome", "site"] 
 
-@admin.register(Assinante)
-class AssinanteAdmin(admin.ModelAdmin):
-    list_display = ["email", "inscrita_em"]
-    search_fields = ["email"]
-    readonly_fields = ["inscrita_em"]
+    search_fields = ["nome"] 
+
+ 
+
+ 
+
+@admin.register(Vaga) 
+
+class VagaAdmin(admin.ModelAdmin): 
+
+    list_display = ["titulo", "empresa", "modalidade", "nivel", "prazo", "aberta"] 
+
+    list_filter = ["modalidade", "nivel", "area"] 
+
+    search_fields = ["titulo", "empresa__nome", "skills"] 
+
+    date_hierarchy = "prazo" 
+
+ 
+
+    @admin.display(boolean=True, description="aberta") 
+
+    def aberta(self, vaga): 
+
+        return vaga.esta_aberta() 
+
+ 
+
+ 
+
+@admin.register(Mentora) 
+
+class MentoraAdmin(admin.ModelAdmin): 
+
+    list_display = [ 
+
+        "miniatura", 
+
+        "nome", 
+
+        "area", 
+
+        "cargo", 
+
+        "selo", 
+
+        "disponivel", 
+
+        "publicada", 
+
+    ] 
+
+    list_display_links = ["miniatura", "nome"] 
+
+    list_editable = ["disponivel"] 
+
+    list_filter = [ 
+
+        "publicada", 
+
+        "disponivel", 
+
+        "area", 
+
+        ("foto", admin.EmptyFieldListFilter), 
+
+    ] 
+
+    search_fields = ["nome", "cargo", "empresa"] 
+
+    actions = ["publicar", "tirar_do_site"] 
+
+    fieldsets = [ 
+
+        ("Quem é", { 
+
+            "fields": ["nome", "area", "cargo", "empresa", "anos_de_experiencia"], 
+
+        }), 
+
+        ("O que aparece no site", { 
+
+            "fields": ["foto", "bio", "linkedin", "disponivel"], 
+
+        }), 
+
+        ("Publicação", { 
+
+            "fields": ["publicada"], 
+
+        }), 
+
+    ] 
+
+ 
+
+    @admin.display(description="selo") 
+
+    def selo(self, mentora): 
+
+        return mentora.selo() 
+
+ 
+
+    @admin.display(description="foto") 
+
+    def miniatura(self, mentora): 
+
+        if mentora.foto: 
+
+            return format_html( 
+
+                '<img src="{}" width="44" height="44" ' 
+
+                'style="border-radius: 50%; object-fit: cover">', 
+
+                mentora.foto.url, 
+
+            ) 
+
+        return "sem foto" 
+
+ 
+
+    @admin.action(description="Publicar no site", permissions=["change"]) 
+
+    def publicar(self, request, queryset): 
+
+        total = queryset.update(publicada=True) 
+
+        self.message_user(request, f"{total} mentora(s) publicada(s) no site.") 
+
+ 
+
+    @admin.action(description="Tirar do site", permissions=["change"]) 
+
+    def tirar_do_site(self, request, queryset): 
+
+        total = queryset.update(publicada=False) 
+
+        self.message_user(request, f"{total} mentora(s) fora do site.") 
